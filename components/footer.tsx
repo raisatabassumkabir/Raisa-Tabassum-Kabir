@@ -23,7 +23,7 @@ export function Footer() {
               © {new Date().getFullYear()} Raisa Tabassum Kabir. All rights reserved.
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              Web Developer | Dhaka, Bangladesh
+              Software Engineer and Java Expert | Dhaka, Bangladesh
             </p>
           </div>
 

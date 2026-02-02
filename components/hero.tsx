@@ -80,13 +80,13 @@ export function Hero() {
 
           {/* Tagline */}
           <p className="text-xl sm:text-2xl md:text-3xl text-muted-foreground max-w-3xl mx-auto">
-            Web Developer
+            Software Engineer and Java Expert
           </p>
 
           {/* Stats */}
           <div className="flex flex-wrap justify-center gap-6 text-sm sm:text-base">
             <div className="glass px-4 py-2 rounded-full">
-              <span className="text-gradient font-semibold">Web Development</span>{" "}
+              <span className="text-gradient font-semibold">Software Engineer</span>{" "}
               <span className="text-muted-foreground">Specialist</span>
             </div>
             <div className="glass px-4 py-2 rounded-full">

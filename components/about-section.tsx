@@ -21,7 +21,7 @@ const terminalLines = [
 
 const profileData = {
   name: "Raisa Tabassum Kabir",
-  title: "Web Developer",
+  title: "Software Engineer and Java Expert",
   location: "Dhaka, Bangladesh",
   education: "B.Sc. in CSE",
   skills: [
@@ -133,7 +133,7 @@ export function AboutSection() {
             </h2>
             <div className="space-y-4 text-muted-foreground">
               <p>
-                I am a passionate Web Developer with a dedicated focus on creating responsive,
+                I am a passionate Software Engineer and Java Expert with a dedicated focus on creating responsive,
                 user-friendly applications. I hold a Bachelor of Science in Computer Science and Engineering,
                 where I honed my skills in Java, Algorithms, and Object-Oriented Programming.
               </p>
@@ -155,8 +155,8 @@ export function AboutSection() {
                 <div className="text-xs text-muted-foreground">Expertise</div>
               </div>
               <div className="text-center p-4 glass rounded-lg">
-                <div className="text-2xl font-bold text-gradient">Web</div>
-                <div className="text-xs text-muted-foreground">Development</div>
+                <div className="text-2xl font-bold text-gradient">Software</div>
+                <div className="text-xs text-muted-foreground">Engineering</div>
               </div>
               <div className="text-center p-4 glass rounded-lg">
                 <div className="text-2xl font-bold text-gradient">Spring</div>
