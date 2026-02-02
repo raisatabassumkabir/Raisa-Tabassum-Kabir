@@ -11,20 +11,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ahmad Shah | Senior Distributed Systems Engineer",
+  title: "Raisa Tabassum Kabir | Web Developer",
   description: "Senior Distributed Systems Engineer & Platform Architect specializing in SaaS, cloud infrastructure, and high-throughput systems. 5+ years experience, 99.99% uptime track record.",
   keywords: ["Distributed Systems", "Software Engineer", "Cloud Architecture", "Next.js", "Go", "AWS", "Kubernetes"],
-  authors: [{ name: "Ahmad Shah" }],
+  authors: [{ name: "Raisa Tabassum Kabir" }],
   openGraph: {
-    title: "Ahmad Shah | Senior Distributed Systems Engineer",
-    description: "Senior Distributed Systems Engineer & Platform Architect",
-    url: "https://ahmadstx.com",
-    siteName: "Ahmad Shah Portfolio",
+    title: "Raisa Tabassum Kabir | Web Developer",
+    description: "Web Developer specializing in modern web technologies.",
+    url: "https://raisa-tabassum-kabir.onrender.com",
+    siteName: "Raisa Tabassum Kabir Portfolio",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ahmad Shah | Senior Distributed Systems Engineer",
+    title: "Raisa Tabassum Kabir | Web Developer",
     description: "Senior Distributed Systems Engineer & Platform Architect",
   },
 };

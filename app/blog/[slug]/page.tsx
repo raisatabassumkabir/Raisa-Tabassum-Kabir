@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   if (!post) return {};
 
   return {
-    title: `${post.title} | Ahmad Shah`,
+    title: `${post.title} | Raisa Tabassum Kabir`,
     description: post.excerpt,
   };
 }
