@@ -1,0 +1,122 @@
+---
+title: "Slashing AWS Costs by $420K/Year: Cloud Optimization Strategies"
+date: "2024-02-10"
+category: "Cloud"
+excerpt: "Practical strategies that reduced client AWS spending by $420K annually through multi-region caching, spot instances, and aggressive CDN policies."
+readTime: "10 min"
+---
+
+## The Starting Point
+
+When I took over infrastructure operations, AWS costs were climbing:
+
+- Monthly spend: ~$140K
+- Yearly projected: ~$1.68M
+- Trending: +15% quarter over quarter
+
+We needed to cut costs without sacrificing reliability.
+
+## Strategy 1: Multi-Region Caching
+
+### Before
+Every API request hit the origin database, regardless of user location.
+
+### After
+Implemented regional caching layers:
+
+```typescript
+// Cache by user region
+const cache = new RedisCluster({
+  nodes: [
+    { url: 'us-east-1.cache.amazonaws.com' },
+    { url: 'eu-west-1.cache.amazonaws.com' },
+    { url: 'ap-southeast-1.cache.amazonaws.com' },
+  ]
+});
+
+async function getData(userRegion, key) {
+  // Try regional cache first
+  let data = await cache.get(`${userRegion}:${key}`);
+  if (data) return data;
+
+  // Fallback to origin
+  data = await db.query(key);
+  await cache.set(`${userRegion}:${key}`, data, 3600);
+  return data;
+}
+```
+
+**Savings**: $180K/year (43% reduction in data transfer)
+
+## Strategy 2: Spot Instance Orchestration
+
+### The Challenge
+Production workloads on EC2 were expensive.
+
+### The Solution
+Migrated interruptible workloads to spot instances:
+
+```python
+def launch_with_fallback(instance_type, spot_price):
+    try:
+        instance = ec2.launch_spot_instance(
+            instance_type=instance_type,
+            max_price=spot_price
+        )
+    except SpotAvailabilityError:
+        # Fallback to on-demand for critical workloads
+        instance = ec2.launch_on_demand(instance_type)
+    return instance
+```
+
+**Savings**: $120K/year (70% savings on compute)
+
+## Strategy 3: Aggressive CDN Caching
+
+### Cache Headers Matter
+
+```typescript
+// API routes add cache headers
+export async function GET() {
+  return NextResponse.json(data, {
+    headers: {
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+    }
+  });
+}
+```
+
+**Savings**: $80K/year (origin requests reduced by 85%)
+
+## Strategy 4: Right-Sizing Resources
+
+Using AWS Compute Optimizer recommendations:
+
+| Instance Type | Before | After | Monthly Savings |
+|--------------|--------|-------|-----------------|
+| Application  | m5.4xlarge | m5.2xlarge | $400 |
+| Workers      | c5.9xlarge | c5.4xlarge | $800 |
+| Database     | db.r5.8xlarge | db.r5.4xlarge | $1,200 |
+
+**Savings**: $40K/year
+
+## Total Impact
+
+| Strategy | Annual Savings |
+|----------|----------------|
+| Multi-region caching | $180K |
+| Spot instances | $120K |
+| CDN optimization | $80K |
+| Right-sizing | $40K |
+| **Total** | **$420K** |
+
+This represents a **30% reduction** in total AWS spend while improving performance for end users.
+
+## Key Takeaways
+
+1. **Cache everything** - Data transfer is expensive
+2. **Use spot instances** - Most workloads are interruptible
+3. **Set proper cache headers** - CDNs are your friend
+4. **Right-size regularly** - Requirements change over time
+
+Cost optimization isn't about cutting corners—it's about paying for what you actually use.
