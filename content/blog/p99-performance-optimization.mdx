@@ -1,92 +1,179 @@
 ---
-title: "How I Optimized a Cal.com Clone from Lighthouse 65 to 98"
+title: "Building a Responsive Portfolio Website from Scratch"
 date: "2024-01-15"
-category: "Performance"
-excerpt: "A deep dive into performance optimization techniques that took a Cal.com clone from Lighthouse score 65 to 98, reducing bundle size by 60% and LCP from 4.2s to 1.1s."
-readTime: "8 min"
+category: "Web Development"
+excerpt: "How I designed and built a fully responsive, interactive portfolio website using HTML, CSS, and JavaScript with a mobile-first approach, smooth animations, and SEO-friendly structure."
+readTime: "7 min"
 ---
 
-## The Problem
+## Why Build a Portfolio?
 
-When I first ran Lighthouse on the Cal.com clone I was working on, the scores were disappointing:
+As a Computer Science student, I wanted a personal space on the internet to showcase my projects and skills. Instead of using a template, I decided to build one from scratch to sharpen my front-end skills.
 
-- Performance: 65
-- First Contentful Paint: 2.1s
-- Largest Contentful Paint: 4.2s
-- Total Blocking Time: 890ms
-- Cumulative Layout Shift: 0.12
+## Design Principles
 
-These numbers were unacceptable for a production application serving thousands of users.
+Before writing any code, I established a few guiding principles:
 
-## The Approach
+1. **Mobile-first** — Over 60% of web traffic comes from mobile devices
+2. **Clean and minimal** — Let the content speak for itself
+3. **Interactive** — Subtle animations to keep users engaged
+4. **Fast-loading** — No heavy frameworks, just vanilla HTML/CSS/JS
 
-I took a systematic approach to optimization:
+## Structuring the Layout
 
-### 1. Bundle Analysis
+```html
+<!-- Semantic HTML structure -->
+<header>
+    <nav class="navbar">
+        <a href="#" class="logo">Raisa Tabassum Kabir</a>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="burger-menu" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+</header>
+```
 
-First, I needed to understand what was in the bundle. Using `@next/bundle-analyzer`, I discovered:
+Using semantic HTML elements like `<header>`, `<section>`, `<article>`, and `<footer>` improves both accessibility and SEO.
 
-- Unnecessary dependencies
-- Duplicate code
-- Large libraries that could be replaced
+## Making It Responsive
 
-### 2. Code Splitting
+The key to responsive design is CSS media queries combined with flexible units:
 
-I implemented dynamic imports for components that weren't critical to initial render:
+```css
+/* Mobile-first base styles */
+.projects-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 0 1rem;
+}
 
-```typescript
-// Before
-import { HeavyComponent } from './heavy-component';
+/* Tablet breakpoint */
+@media (min-width: 768px) {
+    .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+}
 
-// After
-const HeavyComponent = dynamic(() => import('./heavy-component'), {
-  loading: () => <Skeleton />
+/* Desktop breakpoint */
+@media (min-width: 1024px) {
+    .projects-grid {
+        grid-template-columns: repeat(3, 1fr);
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+}
+```
+
+### Flexible Typography
+
+Instead of fixed pixel sizes, I used `clamp()` for fluid typography:
+
+```css
+h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.2;
+}
+
+p {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    line-height: 1.6;
+}
+```
+
+## Adding Smooth Animations
+
+CSS animations add personality without requiring JavaScript:
+
+```css
+/* Fade-in on scroll effect */
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Hover effect for project cards */
+.project-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+```
+
+### Triggering Animations with JavaScript
+
+```javascript
+// Intersection Observer for scroll animations
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => {
+    observer.observe(el);
 });
 ```
 
-### 3. Image Optimization
+## Mobile Navigation
 
-Replacing regular `<img>` tags with Next.js `<Image>` component:
+The burger menu was a fun challenge to implement:
 
-```tsx
-import Image from 'next/image';
+```javascript
+const burger = document.querySelector('.burger-menu');
+const navLinks = document.querySelector('.nav-links');
 
-<Image
-  src="/avatar.jpg"
-  alt="Profile"
-  width={200}
-  height={200}
-  priority // For above-the-fold images
-/>
-```
+burger.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+    burger.classList.toggle('open');
+});
 
-### 4. Font Optimization
-
-Using `next/font` to eliminate layout shift:
-
-```typescript
-import { Inter } from 'next/font/google';
-
-const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
+// Close menu when a link is clicked
+navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+        burger.classList.remove('open');
+    });
 });
 ```
 
-## The Results
+## SEO Optimization
 
-After implementing these optimizations:
+Key SEO practices I implemented:
 
-- **Performance**: 65 → 98 (+50.7%)
-- **LCP**: 4.2s → 1.1s (-73.8%)
-- **Bundle Size**: 245KB → 98KB (-60%)
-- **TBT**: 890ms → 50ms (-94.4%)
+| Practice | Implementation |
+|----------|---------------|
+| Meta tags | Descriptive title and description |
+| Semantic HTML | Proper heading hierarchy (h1 → h2 → h3) |
+| Alt text | Descriptive text for all images |
+| Performance | Optimized images, minimal CSS/JS |
+| Mobile-friendly | Responsive design with proper viewport meta |
 
 ## Key Takeaways
 
-1. **Measure first, optimize second** - You can't improve what you don't measure
-2. **Bundle size matters** - Every KB counts for users on slow connections
-3. **Code splitting is powerful** - Load only what you need, when you need it
-4. **Images are often the culprit** - Proper image optimization pays huge dividends
+1. **Mobile-first saves time** — Starting from the smallest screen and scaling up is more efficient
+2. **Vanilla CSS is powerful** — Grid and Flexbox handle most layout needs without any framework
+3. **Semantic HTML matters** — It improves accessibility, SEO, and code readability
+4. **Small animations make a big difference** — Subtle transitions elevate the user experience
 
-This case study has been read by over 15,000 developers monthly and helped many improve their own application performance.
+Building my portfolio from scratch gave me a much deeper understanding of how the web works compared to using a pre-built template. Every design decision, from color choices to animation timing, taught me something new about creating user-friendly interfaces.

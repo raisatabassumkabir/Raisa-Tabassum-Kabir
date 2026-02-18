@@ -3,54 +3,56 @@ import { Calendar, ArrowUpRight, TrendingUp, Award, Code2 } from "lucide-react";
 const newsItems = [
   {
     id: 1,
-    type: "achievement",
-    title: "P99 Case Study Reaches 15K+ Monthly Readers",
-    date: "2024-05-01",
-    excerpt: "The performance optimization case study continues to help developers worldwide improve their application performance.",
-    icon: Award,
-    link: "https://ahmadstx.com/p99",
-  },
-  {
-    id: 2,
-    type: "project",
-    title: "Horus Task Queue Now Processing 12K+ Tasks/Second",
-    date: "2024-04-15",
-    excerpt: "Major milestone for our distributed task queue as it handles record throughput while maintaining sub-5ms latency.",
-    icon: TrendingUp,
-  },
-  {
-    id: 3,
     type: "writing",
-    title: "New Article: Raft Consensus Implementation",
+    title: "New Article: Bangla Sign Language Research",
     date: "2024-05-15",
-    excerpt: "Published a deep-dive into implementing Raft consensus from scratch for the Titan KV store project.",
+    excerpt: "Published a deep-dive into building a dataset for Bangla Sign Language recognition, covering data collection, image processing, and feature extraction.",
     icon: Code2,
     link: "/blog/raft-consensus-titan-kv-store",
   },
   {
-    id: 4,
+    id: 2,
     type: "achievement",
-    title: "AWS Solutions Architect Certification Renewed",
-    date: "2024-03-01",
-    excerpt: "Successfully renewed AWS SAA-C03 certification, staying current with latest AWS services and best practices.",
+    title: "Completed B.Sc. in Computer Science and Engineering",
+    date: "2024-04-15",
+    excerpt: "Graduated from Southeast University, Dhaka with a CGPA of 3.63/4.00, specializing in Java, Data Structures, and Object-Oriented Programming.",
     icon: Award,
+  },
+  {
+    id: 3,
+    type: "project",
+    title: "BiyeShaddi Dating App — Real-Time Chat Implemented",
+    date: "2024-03-20",
+    excerpt: "Added WebSocket-based real-time messaging to the matchmaking platform, enabling instant chat between matched users.",
+    icon: TrendingUp,
+    link: "/blog/building-horus-distributed-task-queue",
+  },
+  {
+    id: 4,
+    type: "project",
+    title: "Library Management System Completed",
+    date: "2024-02-10",
+    excerpt: "Finished building a comprehensive full-stack library management system with role-based access control using Java, JSP/Servlets, and MySQL.",
+    icon: TrendingUp,
+    link: "/blog/aws-cost-optimization",
   },
   {
     id: 5,
-    type: "project",
-    title: "Vela Video Editor Production Launch",
-    date: "2024-02-20",
-    excerpt: "Vela is now in production, helping e-commerce clients automate video creation at scale.",
-    icon: TrendingUp,
-    link: "https://vela-smoky.vercel.app",
+    type: "writing",
+    title: "New Article: Building a Responsive Portfolio",
+    date: "2024-01-15",
+    excerpt: "Wrote about the process of designing and building a fully responsive personal portfolio website from scratch using HTML, CSS, and JavaScript.",
+    icon: Code2,
+    link: "/blog/p99-performance-optimization",
   },
   {
     id: 6,
-    type: "achievement",
-    title: "KCNA Certification Earned",
-    date: "2024-01-10",
-    excerpt: "Obtained Kubernetes & Cloud Native Associate certification from Linux Foundation.",
-    icon: Award,
+    type: "writing",
+    title: "New Article: Practical DSA Guide with Java",
+    date: "2024-04-05",
+    excerpt: "Published a practical guide to data structures and algorithms with Java implementations, connecting concepts to real project applications.",
+    icon: Code2,
+    link: "/blog/video-automation-at-scale",
   },
 ];
 
@@ -108,7 +110,7 @@ export default function NewsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="max-w-3xl">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="text-gradient">News & Updates</span>
+            <span className="text-gradient">News &amp; Updates</span>
           </h1>
           <p className="text-xl text-muted-foreground">
             Latest updates on my work, achievements, and what I&apos;m building.
@@ -128,13 +130,13 @@ export default function NewsPage() {
         <div className="mt-16 glass rounded-xl p-8 text-center">
           <h3 className="text-2xl font-bold mb-4">Stay Updated</h3>
           <p className="text-muted-foreground mb-6">
-            Subscribe to my newsletter to get the latest news and updates delivered to your inbox.
+            Follow my journey as I continue to learn, build, and grow as a software engineer.
           </p>
           <a
-            href="/#newsletter"
+            href="/#contact"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-all"
           >
-            Subscribe to Newsletter
+            Get in Touch
           </a>
         </div>
       </div>

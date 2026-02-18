@@ -1,172 +1,166 @@
 ---
-title: "Implementing Raft Consensus from Scratch: Building Titan KV Store"
+title: "Bangla Sign Language Recognition: Building a Dataset for Accessibility"
 date: "2024-05-15"
-category: "Distributed Systems"
-excerpt: "Building a distributed, strongly consistent key-value store from scratch using Go. Implementing leader election, log replication, and handling node failures without data loss."
-readTime: "15 min"
+category: "Research"
+excerpt: "A research journey into developing a dataset for Bangla Sign Language recognition, covering data collection, annotation, feature extraction, and the challenges of building inclusive technology."
+readTime: "9 min"
 ---
 
-## Why Build Another KV Store?
+## Why This Research Matters
 
-I wanted to deeply understand distributed consensus. What better way than implementing Raft from scratch?
+Over 2.8 million people in Bangladesh are hearing-impaired, yet there is a significant lack of technology-driven tools for Bangla Sign Language (BdSL) communication. Unlike American Sign Language (ASL), which has extensive datasets and recognition models, BdSL resources are severely limited.
 
-## Raft Basics
+This research initiative focused on creating a foundational dataset that could enable future machine learning models to recognize Bangla Sign Language gestures.
 
-Raft ensures consistency across distributed nodes through:
+## Research Objectives
 
-1. **Leader Election** - One node leads at a time
-2. **Log Replication** - Leader replicates to followers
-3. **Safety** - Committed entries never change
+1. **Collect** a diverse dataset of Bangla Sign Language gestures
+2. **Annotate** the data with accurate labels and metadata
+3. **Extract** features suitable for gesture recognition models
+4. **Document** the methodology for reproducibility
 
-## Implementation
+## Data Collection Process
 
-### 1. State Machine
+### Setting Up the Capture Environment
 
-```go
-type NodeState int
+Consistency in data collection was crucial:
 
-const (
-    Follower NodeState = iota
-    Candidate
-    Leader
-)
+- **Camera**: Fixed position webcam at 720p
+- **Background**: Plain, uniform backgrounds to reduce noise
+- **Lighting**: Consistent indoor lighting conditions
+- **Subjects**: Multiple volunteers to capture hand shape and skin tone diversity
 
-type RaftNode struct {
-    id        int
-    state     NodeState
-    currentTerm int
-    votedFor   *int
-    log        []LogEntry
-    commitIndex int
-    lastApplied int
-    peers      []string
+### Gesture Categories
+
+We focused on static hand gestures for Bangla characters:
+
+| Category | Count | Examples |
+|----------|-------|---------|
+| Vowels (স্বরবর্ণ) | 11 | অ, আ, ই, ঈ |
+| Consonants (ব্যঞ্জনবর্ণ) | 39 | ক, খ, গ, ঘ |
+| Numerals | 10 | ০–৯ |
+| **Total gestures** | **60** | — |
+
+Each gesture was captured with multiple samples to ensure model robustness.
+
+## Image Processing Pipeline
+
+### Preprocessing Steps
+
+```python
+import cv2
+import numpy as np
+
+def preprocess_image(image_path):
+    # Read the image
+    img = cv2.imread(image_path)
+    
+    # Convert to grayscale for feature extraction
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    
+    # Apply Gaussian blur to reduce noise
+    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+    
+    # Threshold to isolate hand region
+    _, threshold = cv2.threshold(
+        blurred, 0, 255, 
+        cv2.THRESH_BINARY + cv2.THRESH_OTSU
+    )
+    
+    # Find contours to detect hand boundary
+    contours, _ = cv2.findContours(
+        threshold, 
+        cv2.RETR_EXTERNAL, 
+        cv2.CHAIN_APPROX_SIMPLE
+    )
+    
+    # Get the largest contour (the hand)
+    if contours:
+        hand_contour = max(contours, key=cv2.contourArea)
+        return hand_contour, threshold
+    
+    return None, threshold
+```
+
+### Feature Extraction
+
+We extracted several features from the hand gestures:
+
+```python
+def extract_features(contour):
+    features = {}
+    
+    # Area and perimeter
+    features['area'] = cv2.contourArea(contour)
+    features['perimeter'] = cv2.arcLength(contour, True)
+    
+    # Bounding box aspect ratio
+    x, y, w, h = cv2.boundingRect(contour)
+    features['aspect_ratio'] = float(w) / h
+    
+    # Convex hull and defects
+    hull = cv2.convexHull(contour, returnPoints=False)
+    defects = cv2.convexityDefects(contour, hull)
+    features['defect_count'] = len(defects) if defects is not None else 0
+    
+    # Hu Moments (shape descriptors)
+    moments = cv2.moments(contour)
+    hu_moments = cv2.HuMoments(moments).flatten()
+    for i, hm in enumerate(hu_moments):
+        features[f'hu_moment_{i}'] = hm
+    
+    return features
+```
+
+## Annotation Process
+
+Each image was manually annotated with:
+
+- **Gesture label** — The Bangla character it represents
+- **Hand orientation** — Left or right hand
+- **Subject ID** — To track volunteer diversity
+- **Quality score** — Rating from 1–5 for clarity
+
+### Annotation Format
+
+```json
+{
+    "image_id": "bdsl_ka_001",
+    "gesture": "ক",
+    "category": "consonant",
+    "hand": "right",
+    "subject_id": "S003",
+    "quality": 4,
+    "features_extracted": true
 }
 ```
 
-### 2. Leader Election
+## Challenges
 
-```go
-func (n *RaftNode) startElection() {
-    n.state = Candidate
-    n.currentTerm++
-    n.votedFor = &n.id
+### 1. Gesture Similarity
+Several Bangla characters have very similar hand shapes. Distinguishing between them requires subtle differences in finger positioning that are hard to capture in 2D images.
 
-    votes := 1 // Vote for self
-    for _, peer := range n.peers {
-        go n.requestVote(peer, &votes)
-    }
+### 2. Lighting Variations
+Even with controlled environments, lighting variations affected skin segmentation accuracy. We addressed this by normalizing brightness across all samples.
 
-    // Wait for majority
-    if votes > len(n.peers)/2 {
-        n.becomeLeader()
-    }
-}
+### 3. Limited Volunteers
+Getting a diverse set of volunteers with knowledge of BdSL was challenging. We collaborated with a local hearing-impaired community to ensure authentic gestures.
 
-func (n *RaftNode) requestVote(peer string, votes *int) {
-    req := VoteRequest{
-        term: n.currentTerm,
-        id: n.id,
-    }
+### 4. Static vs Dynamic Gestures
+Some Bangla signs involve motion, which cannot be captured in a single image. This version of the dataset focused only on static gestures, with dynamic gesture support planned for future work.
 
-    var resp VoteResponse
-    err := rpcCall(peer, "Raft.RequestVote", req, &resp)
-    if err == nil && resp.voteGranted {
-        atomic.AddInt(votes, 1)
-    }
-}
-```
+## Results and Impact
 
-### 3. Log Replication
+- **Dataset size**: 3,000+ annotated images across 60 gesture classes
+- **Feature set**: 12 features extracted per image including Hu Moments
+- **Annotation accuracy**: Validated by multiple reviewers
+- **Potential applications**: Gesture recognition apps, educational tools for hearing-impaired communities
 
-```go
-func (n *RaftNode) replicateLog() {
-    for i, peer := range n.peers {
-        go func(i int, peer string) {
-            nextIndex := n.nextIndex[i]
-            prevLogIndex := nextIndex - 1
+## Key Takeaways
 
-            req := AppendEntries{
-                term: n.currentTerm,
-                leaderId: n.id,
-                prevLogIndex: prevLogIndex,
-                prevLogTerm: n.log[prevLogIndex].term,
-                entries: n.log[nextIndex:],
-                leaderCommit: n.commitIndex,
-            }
+1. **Data quality matters more than quantity** — A smaller, well-annotated dataset is more valuable than a large noisy one
+2. **Domain expertise is essential** — Collaborating with the hearing-impaired community ensured authentic gesture representation
+3. **Preprocessing is critical** — Good image processing pipelines directly impact feature quality
+4. **Accessibility research needs more attention** — Bangladesh has millions of hearing-impaired individuals who could benefit from technology-driven solutions
 
-            var resp AppendEntriesResponse
-            if rpcCall(peer, "Raft.AppendEntries", req, &resp) {
-                if resp.success {
-                    n.matchIndex[i] = nextIndex + len(req.entries) - 1
-                    n.nextIndex[i] = n.matchIndex[i] + 1
-                }
-            }
-        }(i, peer)
-    }
-}
-```
-
-### 4. Binary Protocol
-
-Instead of HTTP/JSON, a custom TCP protocol:
-
-```go
-type MessageHeader struct {
-    Type    uint8
-    Length  uint32
-    Term    uint64
-}
-
-func (n *RaftNode) sendRPC(peer string, msg interface{}) error {
-    conn, err := net.Dial("tcp", peer)
-    if err != nil {
-        return err
-    }
-    defer conn.Close()
-
-    data, _ := encode(msg)
-    header := MessageHeader{
-        Type: msgType(msg),
-        Length: uint32(len(data)),
-    }
-
-    binary.Write(conn, binary.BigEndian, header)
-    conn.Write(data)
-    return nil
-}
-```
-
-## Performance Comparison
-
-| Metric | HTTP/JSON | Custom TCP |
-|--------|-----------|------------|
-| Req/Sec | 45K | 78K |
-| Latency P99 | 12ms | 5ms |
-| CPU | 65% | 35% |
-
-## Challenges Faced
-
-### 1. Split Brain
-Initial implementation allowed multiple leaders. Fixed with proper term checking.
-
-### 2. Log Inconsistency
-Followers could have diverging logs. Fixed with conflict resolution in AppendEntries.
-
-### 3. Network Partitions
-Nodes couldn't rejoin after partition. Implemented snapshotting for recovery.
-
-## Results
-
-- **Strong consistency**: All nodes agree on committed values
-- **Fault tolerance**: Survives (N-1)/2 node failures
-- **Performance**: 78K requests/sec with custom protocol
-- **Correctness**: Passes Jepsen testing
-
-## What I Learned
-
-1. **Distributed systems are hard** - Edge cases everywhere
-2. **Testing is crucial** - Jepsen tests revealed many bugs
-3. **Protocol choice matters** - Custom TCP significantly outperforms HTTP
-4. **Raft is elegant** - Understandable and implementable
-
-Building Titan gave me deep insights into distributed consensus that no textbook could provide. The experience has made me a better systems engineer.
+This research gave me hands-on experience with image processing, data annotation, and the intersection of technology and social impact. I hope this dataset contributes to future BdSL recognition systems that make communication more accessible for everyone.

@@ -2,33 +2,38 @@
 
 import { useRef, useState } from "react";
 import { ExternalLink, Github, TrendingUp } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 const projects = [
   {
     name: "Library Management System",
-    description: "A comprehensive full-stack system automating book borrowing, returning, and tracking. Features role-based access control for students and librarians, secure login, and dynamic dashboards with real-time updates.",
+    description: "Full-stack system for automating book borrowing, returning, and tracking. Includes role-based dashboards for students and librarians with secure login and real-time inventory updates.",
+    image: "/images/projects/library.png",
     link: null,
     tag: "University Project",
     tech: ["Java", "MySQL", "JSP/Servlets", "OOP"],
   },
   {
     name: "Responsive Portfolio Website",
-    description: "A fully responsive, interactive personal portfolio website showcasing academic projects and skills. Features mobile-first design, smooth navigation, and SEO-friendly structure.",
+    description: "Interactive personal portfolio built with a mobile-first approach. Showcases projects and skills with smooth scroll animations, responsive layouts, and an SEO-optimized structure.",
+    image: "/images/projects/portfolio.png",
     link: null,
     tag: "Personal Project",
     tech: ["HTML5", "CSS3", "JavaScript", "SEO"],
   },
   {
     name: "Dating Web Application",
-    description: "Prototype matchmaking platform enabling user registration, profile management, and private messaging. Built with search-based matchmaking logic and secure database connectivity.",
+    description: "Matchmaking platform featuring user profiles, search-based recommendations, and private messaging. Built with secure authentication, real-time chat via WebSockets, and MongoDB integration.",
+    image: "/images/projects/biye.png",
     link: null,
     tag: "University Project",
     tech: ["HTML", "CSS", "JavaScript", "MySQL"],
   },
   {
     name: "Bangla Sign Language Research",
-    description: "Research initiative focused on developing a dataset for Bangla Sign Language applications. Involved data collection, annotation, and feature extraction for gesture recognition models.",
+    description: "Developed an annotated dataset of 3,000+ images for Bangla Sign Language gesture recognition. Applied image processing and feature extraction techniques using OpenCV and Python.",
+    image: null,
     link: null,
     tag: "Research",
     tech: ["Image Processing", "Data Annotation", "Python"],
@@ -82,6 +87,19 @@ function ProjectCard({ project }: { project: typeof projects[0] }) {
         }}
       />
 
+      {/* Project Screenshot */}
+      {project.image && (
+        <div className="relative w-full aspect-video overflow-hidden">
+          <Image
+            src={project.image}
+            alt={`${project.name} screenshot`}
+            fill
+            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        </div>
+      )}
+
       <div className="relative p-6 h-full" style={{ transform: "translateZ(20px)" }}>
         {/* Tag */}
         <span className="inline-block text-xs font-mono text-primary uppercase tracking-wider mb-3">
@@ -133,10 +151,10 @@ export function ProjectsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            <span className="text-gradient">Deployed Units</span>
+            <span className="text-gradient">My Projects</span>
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Selected works and production deployments
+            A collection of my academic and personal projects
           </p>
         </div>
 

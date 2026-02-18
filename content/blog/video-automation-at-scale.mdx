@@ -1,123 +1,200 @@
 ---
-title: "Video Automation at Scale: Processing 1,000+ Videos/Day"
+title: "Understanding Data Structures and Algorithms: A Practical Guide"
 date: "2024-04-05"
-category: "AI/ML"
-excerpt: "How we built an AI-powered video automation engine that reduced production costs by 85%, processing 1,000+ videos daily from $500 to $75 per video."
-readTime: "9 min"
+category: "Computer Science"
+excerpt: "Key data structures and algorithms concepts that every CSE student should master, with practical Java implementations and real-world applications from my university coursework."
+readTime: "10 min"
 ---
 
-## The Problem
+## Why DSA Matters
 
-E-commerce clients needed product videos at scale:
+Data Structures and Algorithms (DSA) is the backbone of computer science. Whether you are building a web application, designing a database, or preparing for technical interviews, a strong foundation in DSA makes all the difference.
 
-- Manual editing: $500/video
-- 500 videos/month target
-- Quality must be consistent
-- Fast turnaround required
+Here are some of the most important concepts I learned during my B.Sc. in CSE, along with Java implementations that I found most helpful.
 
-## The Solution: Vela
+## Choosing the Right Data Structure
 
-Vela automates video production using:
-- FFmpeg for processing
-- Browser-based rendering
-- Template system
-- Batch processing
+| Data Structure | Best For | Time Complexity (Search) |
+|---------------|----------|------------------------|
+| Array | Fixed-size, indexed access | O(1) |
+| LinkedList | Frequent insertions/deletions | O(n) |
+| HashMap | Key-value lookups | O(1) average |
+| Binary Search Tree | Sorted data, range queries | O(log n) |
+| Stack | LIFO operations (undo, parsing) | O(1) |
+| Queue | FIFO operations (scheduling) | O(1) |
 
-## Architecture
+## Implementing a Binary Search Tree in Java
 
-```
-┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│   Template   │────▶│   Renderer   │────▶│    Output    │
-│   Builder    │     │  (FFmpeg)    │     │   Storage    │
-└──────────────┘     └──────────────┘     └──────────────┘
-                            │
-                            ▼
-                    ┌──────────────┐
-                    │   Browser    │
-                    │   Preview    │
-                    └──────────────┘
-```
+BSTs are fundamental for understanding how databases index data:
 
-## Key Features
-
-### 1. Template System
-
-```typescript
-interface VideoTemplate {
-  id: string;
-  duration: number;
-  layers: Layer[];
-  transitions: Transition[];
-}
-
-interface Layer {
-  type: 'text' | 'image' | 'video' | 'audio';
-  content: string | Blob;
-  start: number;
-  end: number;
-  effects?: Effect[];
-}
-```
-
-### 2. Browser Rendering
-
-Using FFmpeg.wasm for in-browser rendering:
-
-```typescript
-const ffmpeg = new FFmpeg();
-await ffmpeg.load();
-
-await ffmpeg.writeFile('input.mp4', videoFile);
-await ffmpeg.exec([
-  '-i', 'input.mp4',
-  '-i', 'overlay.png',
-  '-filter_complex', 'overlay=10:10',
-  '-c:v', 'libx264',
-  '-preset', 'fast',
-  'output.mp4'
-]);
-```
-
-### 3. Cloud Fallback
-
-For complex renders, offload to AWS Fargate:
-
-```typescript
-if (estimatedRenderTime > 30000) {
-  // Use cloud rendering
-  const job = await ecs.runTask({
-    cluster: 'video-render',
-    taskDefinition: 'ffmpeg-task',
-  });
-} else {
-  // Use browser rendering
-  const output = await renderInBrowser(template);
+```java
+public class BinarySearchTree {
+    
+    private Node root;
+    
+    static class Node {
+        int data;
+        Node left, right;
+        
+        Node(int data) {
+            this.data = data;
+            left = right = null;
+        }
+    }
+    
+    // Insert a new value
+    public void insert(int value) {
+        root = insertRecursive(root, value);
+    }
+    
+    private Node insertRecursive(Node node, int value) {
+        if (node == null) {
+            return new Node(value);
+        }
+        
+        if (value < node.data) {
+            node.left = insertRecursive(node.left, value);
+        } else if (value > node.data) {
+            node.right = insertRecursive(node.right, value);
+        }
+        
+        return node;
+    }
+    
+    // In-order traversal (sorted output)
+    public void inOrder(Node node) {
+        if (node != null) {
+            inOrder(node.left);
+            System.out.print(node.data + " ");
+            inOrder(node.right);
+        }
+    }
+    
+    // Search for a value
+    public boolean search(int value) {
+        return searchRecursive(root, value);
+    }
+    
+    private boolean searchRecursive(Node node, int value) {
+        if (node == null) return false;
+        if (node.data == value) return true;
+        
+        return value < node.data 
+            ? searchRecursive(node.left, value) 
+            : searchRecursive(node.right, value);
+    }
 }
 ```
 
-## Cost Breakdown
+## Sorting Algorithms Compared
 
-| Component | Before | After | Savings |
-|-----------|--------|-------|---------|
-| Manual editing | $500 | $0 | 100% |
-| Compute (cloud) | - | $45 | - |
-| Storage | - | $20 | - |
-| CDN | - | $10 | - |
-| **Total** | **$500** | **$75** | **85%** |
+I implemented and benchmarked several sorting algorithms to understand their trade-offs:
 
-## Performance
+### Quick Sort
 
-- **Throughput**: 1,000+ videos/day
-- **Quality**: 1080p output
-- **Formats**: MP4, WebM, GIF
-- **Speed**: Average 30s render time
+```java
+public class QuickSort {
+    
+    public static void sort(int[] arr, int low, int high) {
+        if (low < high) {
+            int pivotIndex = partition(arr, low, high);
+            sort(arr, low, pivotIndex - 1);
+            sort(arr, pivotIndex + 1, high);
+        }
+    }
+    
+    private static int partition(int[] arr, int low, int high) {
+        int pivot = arr[high];
+        int i = low - 1;
+        
+        for (int j = low; j < high; j++) {
+            if (arr[j] <= pivot) {
+                i++;
+                // Swap arr[i] and arr[j]
+                int temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+        
+        // Place pivot in correct position
+        int temp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = temp;
+        
+        return i + 1;
+    }
+}
+```
 
-## Results
+### Performance Comparison
 
-For e-commerce clients:
-- 85% cost reduction per video
-- 10x faster turnaround
-- Consistent quality
-- Scalable to any volume
+| Algorithm | Best Case | Average Case | Worst Case | Space |
+|-----------|-----------|-------------|------------|-------|
+| Bubble Sort | O(n) | O(n²) | O(n²) | O(1) |
+| Merge Sort | O(n log n) | O(n log n) | O(n log n) | O(n) |
+| Quick Sort | O(n log n) | O(n log n) | O(n²) | O(log n) |
+| Insertion Sort | O(n) | O(n²) | O(n²) | O(1) |
 
-Video automation demonstrates that with the right tools, content creation can be both fast and affordable.
+## Graph Algorithms in Practice
+
+Graphs model many real-world problems. Here is a BFS implementation I used in a pathfinding project:
+
+```java
+public class GraphBFS {
+    
+    private Map<Integer, List<Integer>> adjacencyList;
+    
+    public GraphBFS(int vertices) {
+        adjacencyList = new HashMap<>();
+        for (int i = 0; i < vertices; i++) {
+            adjacencyList.put(i, new ArrayList<>());
+        }
+    }
+    
+    public void addEdge(int from, int to) {
+        adjacencyList.get(from).add(to);
+        adjacencyList.get(to).add(from); // Undirected
+    }
+    
+    public List<Integer> bfs(int start) {
+        List<Integer> visited = new ArrayList<>();
+        Queue<Integer> queue = new LinkedList<>();
+        Set<Integer> seen = new HashSet<>();
+        
+        queue.add(start);
+        seen.add(start);
+        
+        while (!queue.isEmpty()) {
+            int current = queue.poll();
+            visited.add(current);
+            
+            for (int neighbor : adjacencyList.get(current)) {
+                if (!seen.contains(neighbor)) {
+                    seen.add(neighbor);
+                    queue.add(neighbor);
+                }
+            }
+        }
+        
+        return visited;
+    }
+}
+```
+
+## How DSA Helped My Projects
+
+Understanding DSA directly improved my project work:
+
+- **Library Management System**: Used HashMaps for fast book lookups and proper indexing strategies in MySQL
+- **BiyeShaddi**: Implemented efficient search and filtering algorithms for the matchmaking feature
+- **Portfolio Website**: Understanding of DOM tree traversal helped with JavaScript animations
+
+## Key Takeaways
+
+1. **Practice implementation, not just theory** — Writing the code yourself builds intuition that textbooks cannot
+2. **Choose the right data structure** — The right structure can turn an O(n²) solution into O(n log n)
+3. **Understand trade-offs** — There is no single best algorithm; it depends on the constraints
+4. **Connect DSA to real projects** — Applying concepts to actual applications makes them stick
+
+Mastering DSA is an ongoing journey. These fundamentals have been invaluable not just for academic success, but for building better, more efficient software.
