@@ -10,7 +10,7 @@ const projects = [
     name: "Library Management System",
     description: "Full-stack system for automating book borrowing, returning, and tracking. Includes role-based dashboards for students and librarians with secure login and real-time inventory updates.",
     image: "/images/projects/library.png",
-    link: null,
+    link: "https://library-management-system-gz2u.onrender.com",
     tag: "University Project",
     tech: ["Java", "MySQL", "JSP/Servlets", "OOP"],
   },
