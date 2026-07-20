@@ -166,7 +166,7 @@ export function ProjectsSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" style={{ perspective: "1000px" }}>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-start" style={{ perspective: "1000px" }}>
           {projects.map((project) => (
             <ProjectCard key={project.name} project={project} />
           ))}
