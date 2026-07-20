@@ -1,0 +1,163 @@
+---
+title: "Designing a Matchmaking Platform: Lessons from Building BiyeShaddi"
+date: "2024-03-20"
+category: "Full Stack"
+excerpt: "How I built a dating web application with user registration, profile management, search-based matchmaking, and real-time messaging using Java, Spring Boot, and MongoDB."
+readTime: "10 min"
+---
+
+## The Idea
+
+For a university project, I wanted to build something practical — a matchmaking platform where users could create profiles, discover compatible matches, and communicate privately. BiyeShaddi was born from that idea.
+
+## Planning the Architecture
+
+### Tech Stack Decision
+
+| Component | Technology | Why |
+|-----------|-----------|-----|
+| Backend | Spring Boot | Rapid development, built-in security |
+| Database | MongoDB | Flexible schema for user profiles |
+| Frontend | Thymeleaf + HTML/CSS/JS | Server-side rendering, fast iteration |
+| Auth | Spring Security + JWT | Secure, token-based authentication |
+| Messaging | WebSocket (STOMP) | Real-time chat capability |
+
+### Core Features
+
+```
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│  User Auth   │────▶│   Profile    │────▶│   Discover   │
+│  (Register/  │     │  Management  │     │   & Match    │
+│   Login)     │     └──────────────┘     └──────────────┘
+└──────────────┘                                 │
+                                                 ▼
+                                         ┌──────────────┐
+                                         │   Messaging  │
+                                         │   (Chat)     │
+                                         └──────────────┘
+```
+
+## User Profile System
+
+MongoDB's flexible document model was perfect for profiles with varying fields:
+
+```java
+@Document(collection = "users")
+public class User {
+    @Id
+    private String id;
+    private String name;
+    private String emailId;
+    private String password;
+    private int age;
+    private String gender;
+    private String location;
+    private List<String> interests;
+    private String bio;
+    private String profileImage;
+}
+```
+
+## Search-Based Matchmaking
+
+The discover feature recommends profiles based on user preferences:
+
+```java
+@Service
+public class RecommendationService {
+    
+    public List<User> getRecommendations(User currentUser) {
+        // Find users who match the current user's preferences
+        // Exclude already-liked and own profile
+        List<User> candidates = userRepository
+            .findByGenderAndAgeBetween(
+                currentUser.getPreferredGender(),
+                currentUser.getMinAge(),
+                currentUser.getMaxAge()
+            );
+        
+        // Filter out users already interacted with
+        Set<String> likedUsers = likeRepository
+            .findByFromUser(currentUser.getEmailId())
+            .stream()
+            .map(Like::getToUser)
+            .collect(Collectors.toSet());
+        
+        return candidates.stream()
+            .filter(u -> !u.getEmailId().equals(currentUser.getEmailId()))
+            .filter(u -> !likedUsers.contains(u.getEmailId()))
+            .collect(Collectors.toList());
+    }
+}
+```
+
+## Real-Time Messaging
+
+One of the most challenging parts was implementing real-time chat using WebSockets:
+
+```java
+@Configuration
+@EnableWebSocketMessageBroker
+public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+    
+    @Override
+    public void configureMessageBroker(MessageBrokerRegistry config) {
+        config.enableSimpleBroker("/topic", "/queue");
+        config.setApplicationDestinationPrefixes("/app");
+        config.setUserDestinationPrefix("/user");
+    }
+    
+    @Override
+    public void registerStompEndpoints(StompEndpointRegistry registry) {
+        registry.addEndpoint("/ws")
+                .setAllowedOrigins("*")
+                .withSockJS();
+    }
+}
+```
+
+## Handling Message Requests
+
+I implemented a request-acceptance pattern similar to social media platforms — users must accept a conversation request before chatting:
+
+```java
+@Service
+public class TalkRequestService {
+    
+    public TalkRequest sendRequest(String fromUser, String toUser) {
+        TalkRequest request = new TalkRequest();
+        request.setFromUser(fromUser);
+        request.setToUser(toUser);
+        request.setStatus("PENDING");
+        return talkRequestRepository.save(request);
+    }
+    
+    public void acceptRequest(String requestId) {
+        TalkRequest request = talkRequestRepository
+            .findById(requestId)
+            .orElseThrow();
+        request.setStatus("ACCEPTED");
+        talkRequestRepository.save(request);
+    }
+}
+```
+
+## Challenges I Faced
+
+### 1. ID Mismatches
+The "Like" feature initially stored likes using MongoDB's `_id`, but the Matches page queried by `emailId`. This caused liked profiles not to appear. I fixed it by consistently using `emailId` as the identifier across all features.
+
+### 2. Real-Time Performance
+Initial message sending was slow due to inefficient database queries. Optimizing the conversation history retrieval query significantly reduced latency.
+
+### 3. Authentication Flow
+Implementing JWT-based authentication with Spring Security required careful configuration to protect API endpoints while allowing WebSocket connections.
+
+## Key Takeaways
+
+1. **Consistency in identifiers is critical** — Always use the same field to reference entities across your application
+2. **WebSockets add complexity** — Real-time features require careful planning for connection management and error handling
+3. **MongoDB flexibility is powerful** — Schema-less design makes iterating on user profiles much easier
+4. **Security cannot be an afterthought** — Authentication and authorization need to be planned from day one
+
+Building BiyeShaddi was one of the most comprehensive projects I have worked on. It taught me how to integrate multiple technologies and handle real-world challenges like concurrency, security, and user experience.

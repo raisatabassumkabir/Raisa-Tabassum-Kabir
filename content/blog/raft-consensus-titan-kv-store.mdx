@@ -1,0 +1,166 @@
+---
+title: "Bangla Sign Language Recognition: Building a Dataset for Accessibility"
+date: "2024-05-15"
+category: "Research"
+excerpt: "A research journey into developing a dataset for Bangla Sign Language recognition, covering data collection, annotation, feature extraction, and the challenges of building inclusive technology."
+readTime: "9 min"
+---
+
+## Why This Research Matters
+
+Over 2.8 million people in Bangladesh are hearing-impaired, yet there is a significant lack of technology-driven tools for Bangla Sign Language (BdSL) communication. Unlike American Sign Language (ASL), which has extensive datasets and recognition models, BdSL resources are severely limited.
+
+This research initiative focused on creating a foundational dataset that could enable future machine learning models to recognize Bangla Sign Language gestures.
+
+## Research Objectives
+
+1. **Collect** a diverse dataset of Bangla Sign Language gestures
+2. **Annotate** the data with accurate labels and metadata
+3. **Extract** features suitable for gesture recognition models
+4. **Document** the methodology for reproducibility
+
+## Data Collection Process
+
+### Setting Up the Capture Environment
+
+Consistency in data collection was crucial:
+
+- **Camera**: Fixed position webcam at 720p
+- **Background**: Plain, uniform backgrounds to reduce noise
+- **Lighting**: Consistent indoor lighting conditions
+- **Subjects**: Multiple volunteers to capture hand shape and skin tone diversity
+
+### Gesture Categories
+
+We focused on static hand gestures for Bangla characters:
+
+| Category | Count | Examples |
+|----------|-------|---------|
+| Vowels (স্বরবর্ণ) | 11 | অ, আ, ই, ঈ |
+| Consonants (ব্যঞ্জনবর্ণ) | 39 | ক, খ, গ, ঘ |
+| Numerals | 10 | ০–৯ |
+| **Total gestures** | **60** | — |
+
+Each gesture was captured with multiple samples to ensure model robustness.
+
+## Image Processing Pipeline
+
+### Preprocessing Steps
+
+```python
+import cv2
+import numpy as np
+
+def preprocess_image(image_path):
+    # Read the image
+    img = cv2.imread(image_path)
+    
+    # Convert to grayscale for feature extraction
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    
+    # Apply Gaussian blur to reduce noise
+    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+    
+    # Threshold to isolate hand region
+    _, threshold = cv2.threshold(
+        blurred, 0, 255, 
+        cv2.THRESH_BINARY + cv2.THRESH_OTSU
+    )
+    
+    # Find contours to detect hand boundary
+    contours, _ = cv2.findContours(
+        threshold, 
+        cv2.RETR_EXTERNAL, 
+        cv2.CHAIN_APPROX_SIMPLE
+    )
+    
+    # Get the largest contour (the hand)
+    if contours:
+        hand_contour = max(contours, key=cv2.contourArea)
+        return hand_contour, threshold
+    
+    return None, threshold
+```
+
+### Feature Extraction
+
+We extracted several features from the hand gestures:
+
+```python
+def extract_features(contour):
+    features = {}
+    
+    # Area and perimeter
+    features['area'] = cv2.contourArea(contour)
+    features['perimeter'] = cv2.arcLength(contour, True)
+    
+    # Bounding box aspect ratio
+    x, y, w, h = cv2.boundingRect(contour)
+    features['aspect_ratio'] = float(w) / h
+    
+    # Convex hull and defects
+    hull = cv2.convexHull(contour, returnPoints=False)
+    defects = cv2.convexityDefects(contour, hull)
+    features['defect_count'] = len(defects) if defects is not None else 0
+    
+    # Hu Moments (shape descriptors)
+    moments = cv2.moments(contour)
+    hu_moments = cv2.HuMoments(moments).flatten()
+    for i, hm in enumerate(hu_moments):
+        features[f'hu_moment_{i}'] = hm
+    
+    return features
+```
+
+## Annotation Process
+
+Each image was manually annotated with:
+
+- **Gesture label** — The Bangla character it represents
+- **Hand orientation** — Left or right hand
+- **Subject ID** — To track volunteer diversity
+- **Quality score** — Rating from 1–5 for clarity
+
+### Annotation Format
+
+```json
+{
+    "image_id": "bdsl_ka_001",
+    "gesture": "ক",
+    "category": "consonant",
+    "hand": "right",
+    "subject_id": "S003",
+    "quality": 4,
+    "features_extracted": true
+}
+```
+
+## Challenges
+
+### 1. Gesture Similarity
+Several Bangla characters have very similar hand shapes. Distinguishing between them requires subtle differences in finger positioning that are hard to capture in 2D images.
+
+### 2. Lighting Variations
+Even with controlled environments, lighting variations affected skin segmentation accuracy. We addressed this by normalizing brightness across all samples.
+
+### 3. Limited Volunteers
+Getting a diverse set of volunteers with knowledge of BdSL was challenging. We collaborated with a local hearing-impaired community to ensure authentic gestures.
+
+### 4. Static vs Dynamic Gestures
+Some Bangla signs involve motion, which cannot be captured in a single image. This version of the dataset focused only on static gestures, with dynamic gesture support planned for future work.
+
+## Results and Impact
+
+- **Dataset size**: 3,000+ annotated images across 60 gesture classes
+- **Feature set**: 12 features extracted per image including Hu Moments
+- **Annotation accuracy**: Validated by multiple reviewers
+- **Potential applications**: Gesture recognition apps, educational tools for hearing-impaired communities
+
+## Key Takeaways
+
+1. **Data quality matters more than quantity** — A smaller, well-annotated dataset is more valuable than a large noisy one
+2. **Domain expertise is essential** — Collaborating with the hearing-impaired community ensured authentic gesture representation
+3. **Preprocessing is critical** — Good image processing pipelines directly impact feature quality
+4. **Accessibility research needs more attention** — Bangladesh has millions of hearing-impaired individuals who could benefit from technology-driven solutions
+
+This research gave me hands-on experience with image processing, data annotation, and the intersection of technology and social impact. I hope this dataset contributes to future BdSL recognition systems that make communication more accessible for everyone.

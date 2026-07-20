@@ -1,0 +1,166 @@
+---
+title: "Building a Full-Stack Library Management System with Java and MySQL"
+date: "2024-02-10"
+category: "Full Stack"
+excerpt: "A deep dive into designing and developing a comprehensive library management system with role-based access control, CRUD operations, and dynamic dashboards using Java, JSP/Servlets, and MySQL."
+readTime: "8 min"
+---
+
+## The Problem
+
+Managing a university library manually is inefficient. Students struggle to check book availability, librarians spend hours on paperwork, and tracking overdue books becomes a nightmare. I set out to build a digital solution that would automate the entire process.
+
+## System Design
+
+Before writing any code, I mapped out the core entities and their relationships:
+
+```
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│    Users     │────▶│  Borrowings  │◀────│    Books     │
+│ (Students/   │     │  (Tracking)  │     │  (Catalog)   │
+│  Librarians) │     └──────────────┘     └──────────────┘
+└──────────────┘            │
+                            ▼
+                    ┌──────────────┐
+                    │   Fines &    │
+                    │   Reports    │
+                    └──────────────┘
+```
+
+### Database Schema
+
+The MySQL schema was designed with normalization in mind:
+
+```sql
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('STUDENT', 'LIBRARIAN') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE books (
+    book_id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(200) NOT NULL,
+    author VARCHAR(150) NOT NULL,
+    isbn VARCHAR(20) UNIQUE,
+    quantity INT DEFAULT 1,
+    available INT DEFAULT 1
+);
+
+CREATE TABLE borrowings (
+    borrow_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    book_id INT,
+    borrow_date DATE NOT NULL,
+    due_date DATE NOT NULL,
+    return_date DATE,
+    status ENUM('BORROWED', 'RETURNED', 'OVERDUE') DEFAULT 'BORROWED',
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (book_id) REFERENCES books(book_id)
+);
+```
+
+## Implementing Role-Based Access Control
+
+One of the most important features was ensuring students and librarians see different dashboards and have different permissions.
+
+### Authentication Servlet
+
+```java
+@WebServlet("/login")
+public class LoginServlet extends HttpServlet {
+    
+    protected void doPost(HttpServletRequest request, 
+                          HttpServletResponse response) 
+            throws ServletException, IOException {
+        
+        String email = request.getParameter("email");
+        String password = request.getParameter("password");
+        
+        UserDAO userDAO = new UserDAO();
+        User user = userDAO.authenticate(email, password);
+        
+        if (user != null) {
+            HttpSession session = request.getSession();
+            session.setAttribute("user", user);
+            
+            // Redirect based on role
+            if (user.getRole().equals("LIBRARIAN")) {
+                response.sendRedirect("librarian-dashboard.jsp");
+            } else {
+                response.sendRedirect("student-dashboard.jsp");
+            }
+        } else {
+            request.setAttribute("error", "Invalid credentials");
+            request.getRequestDispatcher("login.jsp")
+                   .forward(request, response);
+        }
+    }
+}
+```
+
+### Access Control Filter
+
+```java
+@WebFilter("/*")
+public class AuthFilter implements Filter {
+    
+    private static final Set<String> PUBLIC_PAGES = 
+        Set.of("/login", "/register", "/index.jsp");
+    
+    public void doFilter(ServletRequest req, ServletResponse res, 
+                         FilterChain chain) 
+            throws IOException, ServletException {
+        
+        HttpServletRequest request = (HttpServletRequest) req;
+        String path = request.getServletPath();
+        
+        if (PUBLIC_PAGES.contains(path)) {
+            chain.doFilter(req, res);
+            return;
+        }
+        
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("user") == null) {
+            ((HttpServletResponse) res).sendRedirect("login.jsp");
+        } else {
+            chain.doFilter(req, res);
+        }
+    }
+}
+```
+
+## Dynamic Dashboard
+
+The librarian dashboard displays real-time stats using data fetched from MySQL:
+
+| Feature | Student View | Librarian View |
+|---------|-------------|----------------|
+| Browse Books | ✅ | ✅ |
+| Borrow/Return | ✅ (Own books) | ✅ (All users) |
+| Add/Edit Books | ❌ | ✅ |
+| View Reports | ❌ | ✅ |
+| Manage Users | ❌ | ✅ |
+
+## Challenges and Solutions
+
+### 1. Preventing Double Borrowing
+Added a check in the DAO layer to ensure a student cannot borrow the same book twice without returning it first.
+
+### 2. Handling Concurrent Access
+Used MySQL transactions to ensure book availability counts stay accurate when multiple students borrow books simultaneously.
+
+### 3. Secure Password Storage
+Instead of storing plain text passwords, I used hashing to keep user credentials safe in the database.
+
+## Key Takeaways
+
+1. **Plan your schema first** — A well-designed database makes everything easier
+2. **Separation of concerns matters** — The MVC pattern with Servlets, DAOs, and JSPs kept the code organized
+3. **Role-based access is essential** — Different users need different permissions and views
+4. **Input validation is critical** — Always validate on both client and server side
+
+This project taught me how all the pieces of a full-stack application fit together, from database design to user interface, and strengthened my understanding of Java web development fundamentals.

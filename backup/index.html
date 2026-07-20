@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Software Engineer | Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette inspired by Devin.ai / High-Tech Dark Mode */
+            --bg-color: #030305;
+            --surface-color: #0e0e12;
+            --primary-accent: #3b82f6; /* Electric Blue */
+            --secondary-accent: #8b5cf6; /* Purple */
+            --success-color: #10b981; /* Emerald */
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-ui: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: none; /* Custom cursor implementation */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor-dot, #cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-accent);
+        }
+
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--primary-accent);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body:hover #cursor-outline {
+            opacity: 1;
+        }
+
+        /* --- Tubes Canvas --- */
+        #tubes-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        #hero {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Typography & Utilities --- */
+        h1, h2, h3 {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--text-main) 30%, var(--primary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 0;
+            background: rgba(3, 3, 5, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-code);
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--primary-accent); }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-accent);
+        }
+
+        /* --- Hero Section --- */
+        #hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2rem auto;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--primary-accent);
+            color: var(--primary-accent);
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--primary-accent);
+            color: white;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        /* --- Terminal / About Section --- */
+        .terminal-window {
+            background: rgba(15, 15, 20, 0.8);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+            font-family: var(--font-code);
+            max-width: 800px;
+            margin: 0 auto;
+            backdrop-filter: blur(5px);
+        }
+
+        .terminal-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f56; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #27c93f; }
+
+        .terminal-body {
+            padding: 20px;
+            color: #d4d4d4;
+            font-size: 0.95rem;
+        }
+
+        .command { color: var(--primary-accent); margin-right: 10px; }
+        .output { color: var(--text-muted); margin-bottom: 15px; display: block; white-space: pre-wrap; }
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background: var(--text-muted);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- Stack Section (Marquee) --- */
+        .stack-scroller {
+            width: 100%;
+            overflow: hidden;
+            padding: 40px 0;
+            background: linear-gradient(90deg, var(--bg-color), rgba(255,255,255,0.05), var(--bg-color));
+        }
+        
+        .stack-track {
+            display: flex;
+            gap: 40px;
+            width: max-content;
+            animation: scroll 20s linear infinite;
+        }
+
+        .stack-item {
+            font-family: var(--font-code);
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        
+        .stack-item:hover { opacity: 1; color: var(--text-main); }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- Projects (3D Tilt Cards) --- */
+        .section-header {
+            margin-bottom: 60px;
+        }
+        
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 30px;
+            transition: transform 0.1s; /* Quick response for tilt */
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.1), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card:hover::before { opacity: 1; }
+        .card:hover { border-color: rgba(59, 130, 246, 0.3); }
+
+        .card-tag {
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            color: var(--primary-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            display: block;
+            transform: translateZ(20px);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            transform: translateZ(30px);
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            transform: translateZ(20px);
+        }
+
+        .card-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transform: translateZ(25px);
+        }
+
+        .card-link svg { width: 16px; height: 16px; margin-left: 5px; transition: transform 0.3s; }
+        .card-link:hover svg { transform: translateX(5px); }
+
+        /* --- Blog Cards --- */
+        .blog-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 30px;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .blog-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .blog-card:hover::before { opacity: 1; }
+
+        .blog-excerpt {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            flex-grow: 1;
+            line-height: 1.7;
+        }
+
+        .blog-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-family: var(--font-code);
+        }
+
+        .blog-meta time {
+            color: var(--primary-accent);
+        }
+
+        /* --- Timeline --- */
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary-accent), var(--secondary-accent));
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -35px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            border: 2px solid var(--bg-color);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .timeline-content {
+            padding: 25px;
+        }
+
+        .timeline-content h4 {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .timeline-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .timeline-content ul li {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .timeline-content ul li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--primary-accent);
+        }
+
+        /* --- Footer --- */
+        footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 50px 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-left {
+            text-align: left;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-social a {
+            color: var(--text-muted);
+            transition: color 0.3s, transform 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-social a:hover {
+            color: var(--primary-accent);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 600px) {
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-left {
+                text-align: center;
+            }
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .nav-links { display: none; } /* Simplified mobile nav */
+            #cursor-dot, #cursor-outline { display: none; } /* Hide custom cursor on touch */
+            * { cursor: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container nav-inner">
+            <a href="#" class="logo">Ahmad<span>Shah</span></a>
+            <div class="nav-links">
+                <a href="#about">./about</a>
+                <a href="#experience">./experience</a>
+                <a href="#projects">./projects</a>
+                <a href="#blog">./blog</a>
+                <a href="#contact">./contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero">
+            <!-- Tubes Cursor Animation (Hero Background) -->
+            <canvas id="tubes-canvas"></canvas>
+
+            <div class="container hero-content">
+                <h1>The Next Generation<br><span class="gradient-text">Software Engineer</span></h1>
+                <p>Architecting scalable systems and AI-driven solutions. Turning complex logic into elegant, performant code.</p>
+                <a href="#projects" class="btn">View Algorithms_</a>
+            </div>
+        </section>
+
+        <!-- Tech Stack Marquee -->
+        <div class="stack-scroller">
+            <div class="stack-track">
+                <!-- Duplicated items for smooth loop -->
+                <span class="stack-item">TypeScript</span>
+                <span class="stack-item">Rust</span>
+                <span class="stack-item">Python</span>
+                <span class="stack-item">Go</span>
+                <span class="stack-item">React</span>
+                <span class="stack-item">Node.js</span>
+                <span class="stack-item">Docker</span>
+                <span class="stack-item">AWS</span>
+                <span class="stack-item">Kubernetes</span>
+                <span class="stack-item">GraphQL</span>
+                <span class="stack-item">TensorFlow</span>
+                <span class="stack-item">Next.js</span>
+                <span class="stack-item">TypeScript</span>
+                <span class="stack-item">Rust</span>
+                <span class="stack-item">Python</span>
+                <span class="stack-item">Go</span>
+                <span class="stack-item">React</span>
+                <span class="stack-item">Node.js</span>
+                <span class="stack-item">Docker</span>
+            </div>
+        </div>
+
+        <!-- About / Terminal Section -->
+        <section id="about">
+            <div class="container">
+                <div class="section-header">
+                    <h2>System Status</h2>
+                    <p style="color:var(--text-muted)">Decoding developer identity...</p>
+                </div>
+                <div class="terminal-window">
+                    <div class="terminal-header">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                        <span style="font-size: 12px; color: #666; margin-left: auto;">user@portfolio: ~</span>
+                    </div>
+                    <div class="terminal-body" id="terminal-content">
+                        <!-- JS will type content here -->
+                        <span class="cursor"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Section -->
+        <section id="experience">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Experience Timeline</h2>
+                    <p style="color:var(--text-muted)">Professional journey and key milestones.</p>
+                </div>
+
+                <div class="timeline">
+                    <!-- Position 1 -->
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content card">
+                            <span class="card-tag">2022 - Present</span>
+                            <h3>Senior Software Engineer</h3>
+                            <h4 style="color:var(--primary-accent); margin-bottom:15px;">TechCorp Inc.</h4>
+                            <ul style="color:var(--text-muted); line-height:1.8;">
+                                <li>Architected microservices handling 50k+ RPS with 99.99% uptime</li>
+                                <li>Led migration from monolith to event-driven architecture</li>
+                                <li>Mentored team of 5 junior engineers</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Position 2 -->
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content card">
+                            <span class="card-tag">2019 - 2022</span>
+                            <h3>Software Engineer II</h3>
+                            <h4 style="color:var(--primary-accent); margin-bottom:15px;">InnovateLabs</h4>
+                            <ul style="color:var(--text-muted); line-height:1.8;">
+                                <li>Built real-time collaboration platform using WebSockets</li>
+                                <li>Reduced API response times by 65% through caching strategies</li>
+                                <li>Implemented CI/CD pipeline reducing deployment time by 80%</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Position 3 -->
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content card">
+                            <span class="card-tag">2017 - 2019</span>
+                            <h3>Full Stack Developer</h3>
+                            <h4 style="color:var(--primary-accent); margin-bottom:15px;">StartupXYZ</h4>
+                            <ul style="color:var(--text-muted); line-height:1.8;">
+                                <li>Developed customer-facing dashboard from scratch</li>
+                                <li>Integrated payment processing (Stripe) handling $1M+ monthly</li>
+                                <li>Implemented authentication system with OAuth 2.0</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Deployed Units</h2>
+                    <p style="color:var(--text-muted)">Selected works and production deployments.</p>
+                </div>
+                
+                <div class="grid">
+                    <!-- Project 1 -->
+                    <div class="card" data-tilt>
+                        <span class="card-tag">AI / ML</span>
+                        <h3>Neural Net Visualizer</h3>
+                        <p>A WebGL-based interface for visualizing real-time tensor flows in deep learning models. Optimized for high-performance rendering.</p>
+                        <a href="#" class="card-link">Explore System <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="card" data-tilt>
+                        <span class="card-tag">FinTech</span>
+                        <h3>LedgerGuard API</h3>
+                        <p>High-frequency trading microservice architecture handling 50k+ requests/sec with sub-millisecond latency using Rust and WebSockets.</p>
+                        <a href="#" class="card-link">View Docs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </div>
+
+                    <!-- Project 3 -->
+                    <div class="card" data-tilt>
+                        <span class="card-tag">Cloud Infra</span>
+                        <h3>Orbital Dashboard</h3>
+                        <p>Kubernetes cluster management UI with real-time metrics and automated scaling pipelines. Features dark-mode and graph visualization.</p>
+                        <a href="#" class="card-link">Live Demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blog Section -->
+        <section id="blog">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Knowledge Base</h2>
+                    <p style="color:var(--text-muted)">Technical writings, tutorials, and engineering insights.</p>
+                </div>
+
+                <div class="grid">
+                    <!-- Blog Post 1 -->
+                    <article class="blog-card">
+                        <span class="card-tag">Architecture</span>
+                        <h3>Microservices at Scale: Lessons from Production</h3>
+                        <p class="blog-excerpt">Deep dive into patterns that helped us handle 50k+ RPS while maintaining sub-millisecond latency. Includes service mesh strategies and circuit breaker patterns.</p>
+                        <div class="blog-meta">
+                            <time>Dec 15, 2024</time>
+                            <span>8 min read</span>
+                        </div>
+                        <a href="#" class="card-link">Read Article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </article>
+
+                    <!-- Blog Post 2 -->
+                    <article class="blog-card">
+                        <span class="card-tag">Rust</span>
+                        <h3>Zero-Copy Parsing in Rust: A Practical Guide</h3>
+                        <p class="blog-excerpt">Building high-performance parsers without allocations. From basic slices to advanced lifetime management in real-world scenarios.</p>
+                        <div class="blog-meta">
+                            <time>Nov 28, 2024</time>
+                            <span>12 min read</span>
+                        </div>
+                        <a href="#" class="card-link">Read Article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </article>
+
+                    <!-- Blog Post 3 -->
+                    <article class="blog-card">
+                        <span class="card-tag">AI / ML</span>
+                        <h3>Running LLMs on Edge Devices</h3>
+                        <p class="blog-excerpt">Quantization strategies and optimization techniques for deploying large language models on resource-constrained hardware.</p>
+                        <div class="blog-meta">
+                            <time>Nov 10, 2024</time>
+                            <span>10 min read</span>
+                        </div>
+                        <a href="#" class="card-link">Read Article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </article>
+                </div>
+
+                <div style="text-align: center; margin-top: 50px;">
+                    <a href="#" class="btn">View All Posts</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" style="text-align: center;">
+            <div class="container">
+                <h2 style="font-size: 3rem; margin-bottom: 20px;">Ready to <span class="gradient-text">Collaborate?</span></h2>
+                <p style="color:var(--text-muted); margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                    I am currently available for senior engineering roles and high-impact consultancy.
+                </p>
+                <a href="mailto:email@example.com" class="btn">Initialize Handshake</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <p>&copy; 2024 Your Name. Systems Operational.</p>
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:5px;">
+                        Built with passion & caffeine.
+                    </p>
+                </div>
+                <div class="footer-social">
+                    <a href="https://github.com/yourusername" target="_blank" aria-label="GitHub">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </a>
+                    <a href="https://linkedin.com/in/yourusername" target="_blank" aria-label="LinkedIn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                    </a>
+                    <a href="https://twitter.com/yourhandle" target="_blank" aria-label="Twitter">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                    </a>
+                    <a href="mailto:your.email@example.com" aria-label="Email">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * 1. Custom Cursor Logic
+         */
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows instantly
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with slight delay (handled by CSS transition, just update coords)
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        /**
+         * 2. Tubes Cursor Animation (Three.js)
+         * Licence CC BY-NC-SA 4.0
+         * Using threejs-components library
+         */
+        async function initTubesCursor() {
+            const canvas = document.getElementById('tubes-canvas');
+
+            // Import TubesCursor from CDN
+            const TubesCursorModule = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
+
+            const app = TubesCursorModule.default(canvas, {
+                tubes: {
+                    colors: ["#3b82f6", "#8b5cf6", "#10b981"], // Your brand colors
+                    lights: {
+                        intensity: 200,
+                        colors: ["#3b82f6", "#8b5cf6", "#10b981", "#f967fb"]
+                    }
+                }
+            });
+
+            // Click to randomize colors (optional fun interaction)
+            document.body.addEventListener('click', () => {
+                const colors = randomColors(3);
+                const lightsColors = randomColors(4);
+                app.tubes.setColors(colors);
+                app.tubes.setLightsColors(lightsColors);
+            });
+
+            function randomColors(count) {
+                return new Array(count)
+                    .fill(0)
+                    .map(() => "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0'));
+            }
+
+            // Handle resize
+            window.addEventListener('resize', () => {
+                // TubesCursor handles resize automatically
+            });
+        }
+
+        // Initialize tubes cursor
+        initTubesCursor();
+
+        /**
+         * 3. Terminal Typing Effect
+         */
+        const terminalContent = document.getElementById('terminal-content');
+        const lines = [
+            { text: "> cat profile.json", class: "command" },
+            { text: '{\n  "role": "Senior Software Engineer",\n  "experience": "10+ Years",\n  "focus": ["System Architecture", "Web3", "AI Integration"],\n  "status": "Open for work"\n}', class: "output" },
+            { text: "> run skills_check", class: "command" },
+            { text: "Executing... [====================] 100%\nOptimized backend bottlenecks by 40%.\nLed migration to microservices.", class: "output" },
+            { text: "> _", class: "command" } // Keep cursor at end
+        ];
+
+        let lineIndex = 0;
+        let charIndex = 0;
+        let currentElement = null;
+
+        function typeWriter() {
+            if (lineIndex >= lines.length) return;
+
+            const line = lines[lineIndex];
+            
+            if (charIndex === 0) {
+                // Create new element for line
+                currentElement = document.createElement('div');
+                currentElement.className = line.class;
+                // Insert before the cursor span
+                const cursor = terminalContent.querySelector('.cursor');
+                terminalContent.insertBefore(currentElement, cursor);
+            }
+
+            if (charIndex < line.text.length) {
+                // Handle newlines manually for correct rendering
+                if (line.text.substring(charIndex, charIndex + 1) === '\n') {
+                    currentElement.innerHTML += '<br>';
+                } else {
+                    currentElement.textContent += line.text.charAt(charIndex);
+                }
+                charIndex++;
+                setTimeout(typeWriter, 30 + Math.random() * 50); // Random typing speed
+            } else {
+                lineIndex++;
+                charIndex = 0;
+                setTimeout(typeWriter, 400); // Pause between lines
+            }
+        }
+
+        // Start typing after a short delay
+        setTimeout(typeWriter, 1000);
+
+
+        /**
+         * 4. 3D Tilt Effect for Cards
+         */
+        const cards = document.querySelectorAll('.card');
+
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Set CSS variables for gradient tracking
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+
+                // Calculate rotation
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -5; // Max 5deg rotation
+                const rotateY = ((x - centerX) / centerX) * 5;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        });
+
+    </script>
+</body>
+</html>
