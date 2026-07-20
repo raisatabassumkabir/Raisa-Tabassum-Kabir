@@ -9,7 +9,7 @@ const projects = [
   {
     name: "ThreadHaus - E-commerce Store",
     description: "Full-stack MERN e-commerce application featuring a product catalog, shopping cart, and secure checkout. Built with a modern, responsive UI showcasing curated clothing collections.",
-    image: null,
+    image: "/images/projects/threadhaus.png",
     link: "https://e-commerce-website-lime-eight.vercel.app/",
     tag: "Personal Project",
     tech: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
