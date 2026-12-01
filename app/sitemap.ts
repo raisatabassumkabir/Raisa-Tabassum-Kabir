@@ -13,7 +13,7 @@ function getBlogSlugs(): string[] {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://ahmadstx.com";
+  const baseUrl = "https://raisa-tabassum-kabir.onrender.com";
   const blogSlugs = getBlogSlugs();
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -30,13 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/#experience`,
+      url: `${baseUrl}/#education`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/#projects`,
+      url: `${baseUrl}/#work`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.9,

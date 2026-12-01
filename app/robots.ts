@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/_next/"],
       },
     ],
-    sitemap: "https://ahmadstx.com/sitemap.xml",
+    sitemap: "https://raisa-tabassum-kabir.onrender.com/sitemap.xml",
   };
 }

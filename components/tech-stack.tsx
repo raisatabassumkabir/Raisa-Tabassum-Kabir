@@ -1,97 +1,95 @@
-"use client";
-
-import { useMemo } from "react";
+import { Code2, Database, Layers, Lightbulb, Wrench } from "lucide-react";
+import { Reveal } from "@/components/reveal";
+import { SectionHeading } from "@/components/section-heading";
 import { cn } from "@/lib/utils";
 
-const originalTech = [
-  "Java",
-  "JavaScript",
-  "Python",
-  "HTML5",
-  "CSS3",
-  "React",
-  "Node.js",
-  "Express",
-  "Spring Boot",
-  "MySQL",
-  "MongoDB",
-  "Git",
-  "Maven",
-  "Spring Security",
-];
-
-const techCategories = {
-  languages: {
+const groups = [
+  {
     title: "Languages",
-    items: ["Java", "JavaScript", "Python", "HTML5", "CSS3"],
+    icon: Code2,
+    items: ["Java", "JavaScript", "TypeScript", "Python", "HTML5", "CSS3"],
+    className: "md:col-span-7",
+    featured: true,
   },
-  frameworks: {
-    title: "Frameworks & Libraries",
-    items: ["React", "Express", "Node.js", "Spring Boot", "Spring Security", "Maven", "Gradle"],
-  },
-  databases: {
+  {
     title: "Databases",
-    items: ["MySQL", "MongoDB"],
+    icon: Database,
+    items: ["MySQL", "MongoDB", "Supabase"],
+    className: "md:col-span-5",
   },
-  concepts: {
+  {
+    title: "Frameworks & libraries",
+    icon: Layers,
+    items: ["Spring Boot", "Spring Security", "React", "Node.js", "Express", "Tailwind CSS"],
+    className: "md:col-span-5",
+  },
+  {
     title: "Concepts",
-    items: ["OOP", "Data Structures & Algorithms", "Database Design"],
+    icon: Lightbulb,
+    items: ["Object-Oriented Programming", "Data Structures & Algorithms", "Database Design", "Image Processing"],
+    className: "md:col-span-4",
   },
-  tools: {
-    title: "Tools & Others",
-    items: ["Git/GitHub", "VS Code", "IntelliJ IDEA", "Image Processing"],
+  {
+    title: "Tools",
+    icon: Wrench,
+    items: ["Git & GitHub", "Figma", "Vite", "Maven", "Gradle", "IntelliJ IDEA", "VS Code"],
+    className: "md:col-span-3",
   },
-};
-
-const displayTech = [...originalTech, ...originalTech]; // Duplicate for seamless scroll
+];
 
 export function TechStack() {
   return (
-    <section className="py-20 border-y border-border/50 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
-          <span className="text-gradient">Tech Stack</span>
-        </h2>
-        <p className="text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
-          Technologies I use to build scalable, reliable systems
-        </p>
+    <section id="skills" className="scroll-mt-24 bg-card py-28 md:py-36">
+      <div className="mx-auto max-w-6xl px-6">
+        <SectionHeading
+          index="03"
+          label="Skills"
+          title={
+            <>
+              A toolkit built on <em className="text-primary">fundamentals</em>.
+            </>
+          }
+          aside="Java and the Spring ecosystem are home base, and I'm just as comfortable shipping the React front end."
+        />
 
-        {/* Scrolling Marquee */}
-        <div className="relative overflow-hidden mb-16">
-          <div className="flex animate-scroll whitespace-nowrap">
-            {displayTech.map((tech, index) => (
-              <div
-                key={`${tech}-${index}`}
-                className="inline-flex items-center px-6 py-3 mx-2 glass rounded-full"
+        <div className="grid gap-4 md:grid-cols-12">
+          {groups.map((g, i) => {
+            const Icon = g.icon;
+            return (
+              <Reveal
+                key={g.title}
+                delay={i * 80}
+                className={cn(
+                  "spotlight flex flex-col justify-between overflow-hidden rounded-2xl border p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.3)]",
+                  g.featured ? "border-transparent bg-ink text-paper" : "border-border bg-background",
+                  g.className
+                )}
               >
-                <span className="text-sm font-medium text-muted-foreground opacity-70 hover:opacity-100 transition-opacity">
-                  {tech}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Grid Display by Category */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Object.entries(techCategories).map(([key, category]) => (
-            <div
-              key={key}
-              className="glass p-6 rounded-xl hover:glow-hover transition-all"
-            >
-              <h3 className="font-semibold mb-4 text-primary">{category.title}</h3>
-              <div className="flex flex-wrap gap-2">
-                {category.items.map((item) => (
-                  <span
-                    key={item}
-                    className="px-3 py-1 text-xs bg-muted/50 rounded-full text-muted-foreground"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
+                <div className="flex items-center justify-between">
+                  <h3 className={cn("eyebrow", g.featured && "text-white/60")}>{g.title}</h3>
+                  <Icon size={18} className={g.featured ? "text-blue-400" : "text-muted-foreground"} />
+                </div>
+                {g.featured ? (
+                  <p className="mt-10 font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.15]">
+                    {g.items.map((item, idx) => (
+                      <span key={item}>
+                        <span className={idx === 0 ? "text-blue-400" : ""}>{item}</span>
+                        {idx < g.items.length - 1 && <span className="text-white/25"> / </span>}
+                      </span>
+                    ))}
+                  </p>
+                ) : (
+                  <div className="mt-10 flex flex-wrap gap-2">
+                    {g.items.map((item) => (
+                      <span key={item} className="rounded-full bg-muted px-3.5 py-1.5 text-sm">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>
