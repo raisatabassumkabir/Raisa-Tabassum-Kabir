@@ -5,7 +5,7 @@ export const site = {
   email: "kabirraisatabassum@gmail.com",
   github: "https://github.com/raisatabassumkabir",
   linkedin: "https://www.linkedin.com/in/raisa-tabassum-kabir-5898ba298",
-  url: "https://raisa-tabassum-kabir.onrender.com",
+  url: "https://raisa-tabassum-kabir.vercel.app",
 };
 
 export const meetingTypes = [

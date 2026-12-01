@@ -13,7 +13,7 @@ function getBlogSlugs(): string[] {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://raisa-tabassum-kabir.onrender.com";
+  const baseUrl = "https://raisa-tabassum-kabir.vercel.app";
   const blogSlugs = getBlogSlugs();
 
   const staticPages: MetadataRoute.Sitemap = [
