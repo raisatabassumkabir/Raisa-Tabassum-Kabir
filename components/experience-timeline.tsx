@@ -21,7 +21,7 @@ export function ExperienceTimeline() {
             <h3 className="font-display text-2xl leading-snug sm:text-[1.75rem]">
               Bachelor of Science in Computer Science &amp; Engineering
             </h3>
-            <p className="mt-2 text-sm text-muted-foreground">Southeast University · Dhaka · CGPA 3.63 / 4.00</p>
+            <p className="mt-2 text-sm text-muted-foreground">Southeast University · Dhaka · CGPA 3.61 / 4.00</p>
           </div>
 
           <div className="md:col-span-6 md:col-start-7">

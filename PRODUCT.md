@@ -41,7 +41,7 @@ Full-stack engineer: equal weight on Java/Spring Boot and Node/Express back ends
 
 ## Evidence on Hand
 
-- Education: B.Sc. in Computer Science & Engineering, Southeast University, Dhaka; CGPA 3.63 / 4.00; coursework in DSA, OOP, discrete maths, operating systems, DBMS, Java & Advanced Java.
+- Education: B.Sc. in Computer Science & Engineering, Southeast University, Dhaka; CGPA 3.61 / 4.00; coursework in DSA, OOP, discrete maths, operating systems, DBMS, Java & Advanced Java.
 - Projects (screenshots in `public/images/projects/`):
   - Happy Women — Android period & pregnancy tracker; pnpm monorepo with Expo/React Native client (auth, theming, i18n, paywall, tests) and Django backend sharing a typed API contract — no code link shown on the portfolio (owner request); no public store link provided
   - ByteSpace — Figma-to-code landing page (React, TypeScript, Vite, Tailwind) — live: https://byte-space-new-bay.vercel.app/

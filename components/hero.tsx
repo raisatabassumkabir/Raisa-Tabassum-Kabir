@@ -52,7 +52,7 @@ export function Hero() {
                 className="inline-flex items-center gap-2 rounded-full border border-input bg-card/60 px-6 py-3 text-sm font-medium text-foreground transition-colors hover:border-sage hover:text-sage"
               >
                 <Download size={16} />
-                Download CV
+                Download resume
               </a>
             )}
             <a
