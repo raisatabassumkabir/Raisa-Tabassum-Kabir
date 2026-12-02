@@ -100,7 +100,7 @@ export async function POST(request: Request) {
   const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${message}\n\n— Sent from your portfolio. Reply to this email to answer ${name} directly.`;
   const html = `
   <div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0f172a">
-    <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#2563eb;margin:0 0 8px">Portfolio · ${escapeHtml(kind)}</p>
+    <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#4f6a00;margin:0 0 8px">Portfolio · ${escapeHtml(kind)}</p>
     <h2 style="font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 20px">${escapeHtml(subject)}</h2>
     <table style="width:100%;border-collapse:collapse;font-size:14px">
       ${rows
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
         )
         .join("")}
     </table>
-    <div style="margin-top:20px;padding:16px;background:#f1f5f9;border-radius:12px;font-size:15px;line-height:1.6;white-space:pre-wrap">${escapeHtml(message)}</div>
+    <div style="margin-top:20px;padding:16px;background:#efede6;border-radius:12px;font-size:15px;line-height:1.6;white-space:pre-wrap">${escapeHtml(message)}</div>
     <p style="margin-top:20px;font-size:12px;color:#475569">Hit reply to answer ${escapeHtml(name)} directly.</p>
   </div>`;
 

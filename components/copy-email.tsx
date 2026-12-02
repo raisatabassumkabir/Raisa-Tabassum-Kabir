@@ -17,7 +17,7 @@ export function CopyEmail() {
           /* ignore */
         }
       }}
-      className="underline-offset-4 hover:text-white hover:underline"
+      className="underline-offset-4 hover:text-lime hover:underline"
     >
       {copied ? "Copied ✓" : "Copy address"}
     </button>

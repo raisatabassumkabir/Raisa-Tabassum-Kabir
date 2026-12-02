@@ -8,11 +8,12 @@ const links = [
 
 export function Footer() {
   return (
-    <footer className="bg-ink text-paper">
-      <div className="mx-auto max-w-6xl px-6 pb-10 pt-6">
-        <div className="flex flex-col gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-white/50">
-            © {new Date().getFullYear()} {site.name} · {site.location}
+    <footer>
+      <div className="mx-auto max-w-6xl px-6 pb-10">
+        <div className="flex flex-col gap-5 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-display text-base text-foreground">Raisa Tabassum Kabir</span> · © {new Date().getFullYear()} ·{" "}
+            {site.location}
           </p>
           <div className="flex flex-wrap gap-6 text-sm">
             {links.map((l) => (
@@ -21,12 +22,12 @@ export function Footer() {
                 href={l.href}
                 target={l.href.startsWith("http") ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="text-white/60 transition-colors hover:text-white"
+                className="text-muted-foreground transition-colors hover:text-sage"
               >
                 {l.name}
               </a>
             ))}
-            <a href="#" className="text-white/60 transition-colors hover:text-white">
+            <a href="#" className="text-muted-foreground transition-colors hover:text-sage">
               Back to top ↑
             </a>
           </div>

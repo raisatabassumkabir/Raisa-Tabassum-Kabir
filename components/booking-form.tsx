@@ -89,7 +89,7 @@ export function BookingForm({ defaultType = "project-call" }: { defaultType?: Ty
   if (status === "success") {
     return (
       <div className="flex min-h-[420px] animate-fade-in flex-col items-start justify-center">
-        <span className="grid h-14 w-14 place-items-center rounded-full bg-primary text-white">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-sage-light text-forest">
           <Check size={26} />
         </span>
         <h3 className="mt-8 font-display text-3xl leading-tight text-paper sm:text-4xl">
@@ -130,12 +130,12 @@ export function BookingForm({ defaultType = "project-call" }: { defaultType?: Ty
               className={cn(
                 "rounded-xl border px-4 py-3 text-left transition-all",
                 type === c.id
-                  ? "border-primary bg-primary text-white"
+                  ? "border-lime bg-lime text-ink"
                   : "border-white/15 text-white/70 hover:border-white/40 hover:text-white"
               )}
             >
               <span className="block text-sm font-medium">{c.title}</span>
-              <span className={cn("block text-xs", type === c.id ? "text-white/80" : "text-white/40")}>{c.duration}</span>
+              <span className={cn("block text-xs", type === c.id ? "text-ink/70" : "text-white/40")}>{c.duration}</span>
             </button>
           ))}
         </div>
@@ -201,7 +201,7 @@ export function BookingForm({ defaultType = "project-call" }: { defaultType?: Ty
       />
 
       {status === "error" && (
-        <div role="alert" className="animate-fade-in rounded-2xl border border-[#fca5a5]/30 bg-[#fca5a5]/10 p-5">
+        <div role="alert" className="animate-fade-in rounded-xl border border-[#fca5a5]/30 bg-[#fca5a5]/10 p-5">
           <p className="text-sm text-paper">
             {errorMsg}{" "}
             {!Object.keys(fieldErrors).length && "No problem — you can send it straight from your own email instead:"}
@@ -212,7 +212,7 @@ export function BookingForm({ defaultType = "project-call" }: { defaultType?: Ty
                 href={gmailComposeUrl(subject, draftBody)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-white"
+                className="inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 text-sm font-semibold text-ink hover:bg-paper"
               >
                 <Mail size={15} /> Send with Gmail
               </a>
@@ -239,7 +239,7 @@ export function BookingForm({ defaultType = "project-call" }: { defaultType?: Ty
         <button
           type="submit"
           disabled={status === "sending"}
-          className="group inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-blue-500 disabled:opacity-70"
+          className="group inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3.5 text-sm font-medium text-forest transition-all hover:bg-sage-light disabled:opacity-70"
         >
           {status === "sending" ? (
             <>

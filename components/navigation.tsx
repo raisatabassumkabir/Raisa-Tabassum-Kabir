@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -16,8 +15,7 @@ const navLinks = [
 export function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const pathname = usePathname();
-  const solid = scrolled || isOpen || pathname !== "/";
+  const onDark = false;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -27,28 +25,30 @@ export function Navigation() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
-      <nav
-        className={cn(
-          "mx-auto flex max-w-6xl items-center justify-between rounded-full border px-3 py-2 pl-5 transition-all duration-500",
-          solid
-            ? "border-border bg-card/80 shadow-[0_12px_40px_-20px_rgba(22,21,15,0.35)] backdrop-blur-xl"
-            : "border-transparent bg-transparent"
-        )}
-      >
-        <Link href="/" className="flex items-center gap-2.5" onClick={() => setIsOpen(false)}>
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-semibold tracking-tight text-white">
-            RK
-          </span>
-          <span className="text-sm font-medium tracking-tight">Raisa Tabassum Kabir</span>
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-all duration-500",
+        scrolled || isOpen ? "bg-background/85 shadow-[0_1px_0_var(--color-border)] backdrop-blur-xl" : "bg-transparent"
+      )}
+    >
+      <nav className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-6">
+        <Link
+          href="/"
+          onClick={() => setIsOpen(false)}
+          className={cn("font-display text-xl tracking-tight", onDark ? "text-paper" : "text-foreground")}
+        >
+          Raisa Tabassum <span className={onDark ? "text-sage-light" : "text-sage"}>Kabir</span>
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-9 md:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-full px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className={cn(
+                "text-[15px] transition-colors",
+                onDark ? "text-paper/70 hover:text-paper" : "text-muted-foreground hover:text-foreground"
+              )}
             >
               {link.label}
             </Link>
@@ -58,30 +58,32 @@ export function Navigation() {
         <div className="flex items-center gap-2">
           <Link
             href="/meet"
-            className="group hidden items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 sm:inline-flex"
+            className={cn(
+              "hidden rounded-full px-5 py-2.5 text-sm font-medium transition-colors sm:inline-flex",
+              onDark ? "bg-paper text-forest hover:bg-sage-soft" : "bg-sage text-white hover:bg-forest"
+            )}
           >
             Book a call
-            <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
           <button
-            className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted md:hidden"
+            className={cn("grid h-10 w-10 place-items-center rounded-full md:hidden", onDark && "text-paper")}
             onClick={() => setIsOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={isOpen}
           >
-            {isOpen ? <X size={18} /> : <Menu size={18} />}
+            {isOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </nav>
 
       {isOpen && (
-        <div className="mx-auto mt-2 max-w-6xl animate-fade-in rounded-2xl border border-border bg-card/95 p-3 shadow-xl backdrop-blur-xl md:hidden">
+        <div className="animate-fade-in px-6 pb-6 md:hidden">
           {[...navLinks, { href: "/meet", label: "Book a call" }].map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setIsOpen(false)}
-              className="block rounded-2xl px-4 py-3 text-base hover:bg-muted"
+              className="block border-b border-border py-4 font-display text-2xl"
             >
               {link.label}
             </Link>
