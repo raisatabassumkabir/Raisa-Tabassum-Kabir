@@ -4,7 +4,7 @@
   /* Typography */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-serif), ui-serif, Georgia, serif;
-  --font-mono: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
 
   /* Palette — ivory, sand & sage */
   --color-background: #faf7f2;
@@ -16,7 +16,7 @@
   --color-secondary: #2f3a35;
   --color-secondary-foreground: #faf7f2;
   --color-muted: #f2ede5;
-  --color-muted-foreground: #78716a;
+  --color-muted-foreground: #66605a;
   --color-accent: #dfe7e1;
   --color-accent-foreground: #2f3a35;
   --color-border: #e8e1d6;
@@ -28,6 +28,11 @@
   --color-sand: #f1e8dc;
   --color-forest: #2f3a35;
   --color-forest-soft: #38453f;
+  --color-sand-deep: #f4efe7;
+  --color-sage-ink: #4e5a53;
+  --color-umber: #3b342f;
+  --color-umber-deep: #2c2723;
+  --color-clay: #8a6a45;
 
   /* Legacy names kept soft (used by booking form & secondary pages) */
   --color-ink: #2f3a35;
@@ -174,29 +179,7 @@ body {
   height: 7px;
   border-radius: 9999px;
   background: #6f9a83;
-  animation: pulse-ring 2.2s ease-out infinite;
-}
-
-/* Cursor-following spotlight (see components/spotlight.tsx) */
-.spotlight {
-  position: relative;
-  isolation: isolate;
-}
-
-.spotlight::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(195, 212, 200, 0.35), transparent 50%);
-  z-index: -1;
-}
-
-.spotlight:hover::after {
-  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(111, 154, 131, 0.2);
 }
 
 /* Scroll reveal — content is only hidden once JS has loaded (html.js) */
@@ -220,7 +203,11 @@ body {
   .animate-float,
   .animate-drift,
   .animate-drift-slow,
-  .status-dot { animation: none !important; }
+  .status-dot,
+  .animate-slide-up,
+  .animate-fade-in,
+  .animate-pulse { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
 /* Form controls (on forest surface) */
@@ -238,11 +225,12 @@ body {
 }
 
 .field::placeholder {
-  color: rgba(250, 247, 242, 0.38);
+  color: rgba(250, 247, 242, 0.62);
 }
 
 .field:focus {
   border-bottom-color: var(--color-sage-light);
+  box-shadow: 0 1px 0 0 var(--color-sage-light);
 }
 
 .field:-webkit-autofill {
@@ -265,3 +253,30 @@ input[type="time"].field::-webkit-calendar-picker-indicator {
   border: 2px solid var(--color-background);
 }
 ::-webkit-scrollbar-thumb:hover { background: #b9ae9d; }
+
+/* Typography refinements */
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+
+/* Browser surfaces themed from the palette */
+:root { caret-color: var(--color-sage); accent-color: var(--color-sage); }
+a { text-underline-offset: 0.22em; }
+
+:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--color-sage-light);
+}
+
+.field:focus-visible {
+  outline: none;
+}
+
+.field[aria-invalid="true"] {
+  border-bottom-color: #f2b8a6;
+  box-shadow: 0 1px 0 0 #f2b8a6;
+}

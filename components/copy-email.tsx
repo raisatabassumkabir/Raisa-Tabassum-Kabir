@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { site } from "@/lib/site";
 
 export function CopyEmail() {
@@ -14,12 +15,13 @@ export function CopyEmail() {
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         } catch {
-          /* ignore */
+          /* clipboard unavailable: the address is visible above */
         }
       }}
-      className="underline-offset-4 hover:text-lime hover:underline"
+      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-paper/30 px-4 text-sm text-paper/90 transition-colors hover:border-paper/60 hover:text-paper"
     >
-      {copied ? "Copied ✓" : "Copy address"}
+      {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
+      <span aria-live="polite">{copied ? "Copied" : "Copy email address"}</span>
     </button>
   );
 }

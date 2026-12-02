@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   if (message.length < 10) errors.message = "Please write a short message (at least 10 characters).";
   if (date && !DATE_RE.test(date)) errors.date = "Please pick a valid date.";
   if (Object.keys(errors).length) {
-    return NextResponse.json({ error: "validation", message: "Please check the highlighted fields.", errors }, { status: 422 });
+    return NextResponse.json({ error: "validation", message: "Please fix the fields marked below.", errors }, { status: 422 });
   }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";

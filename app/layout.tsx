@@ -3,7 +3,7 @@ import { Fraunces, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { SpotlightTracker } from "@/components/spotlight";
+import { CV_URL, hasCv } from "@/lib/cv";
 import { site } from "@/lib/site";
 
 const serif = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], axes: ["SOFT", "opsz"], variable: "--font-serif" });
@@ -56,8 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased" suppressHydrationWarning>
-        <SpotlightTracker />
-        <Navigation />
+        <Navigation cvUrl={hasCv() ? CV_URL : null} />
         <main className="min-h-screen">{children}</main>
         <Footer />
       </body>
